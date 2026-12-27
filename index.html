@@ -1,0 +1,3049 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MożeChrumknę – pierwsza na świecie animowana chlewna wyszukiwarka internetowa w kreskówkowym stylu." />
+  <title>MożeChrumknę – Animowana Świńska Wyszukiwarka</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='32' rx='28' ry='21' fill='%23ff82b0' stroke='%233a1728' stroke-width='5'/%3E%3Cellipse cx='22' cy='32' rx='5' ry='8' fill='%234f162e'/%3E%3Cellipse cx='42' cy='32' rx='5' ry='8' fill='%234f162e'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --ink: #3a1728;
+      --ink-soft: #63344a;
+      --pink-50: #fff5f9;
+      --pink-100: #ffe6f0;
+      --pink-200: #ffc7dd;
+      --pink-300: #ff9bc1;
+      --pink-400: #ff6ca3;
+      --pink-500: #ff4788;
+      --pink-600: #dc2a6d;
+      --sky-top: #dff4ff;
+      --sky-mid: #f7f4ff;
+      --sky-bot: #ffeaf3;
+      --meadow-1: #ccefb7;
+      --meadow-2: #a5e088;
+      --meadow-line: #5b9a43;
+      --mud-light: #a6725a;
+      --mud-dark: #7d4f3b;
+      --gold: #ffbf47;
+      --gold-dark: #c98512;
+      --cream: #fffdf9;
+      --link: #1c44b8;
+      --url: #1d7a3c;
+      --font-fun: ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --bounce-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-fun);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: clip;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 44%, var(--sky-bot) 100%);
+      position: relative;
+    }
+
+    body.has-results {
+      background: linear-gradient(180deg, #fff5fa 0%, #fffaf7 240px, #fff8fb 100%);
+    }
+
+    /* ============================================================
+       ANIMATED SKY & MEADOW BACKGROUND
+       ============================================================ */
+    .sky-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+      transition: opacity 0.55s ease, transform 0.55s var(--bounce-out);
+    }
+
+    body.has-results .sky-layer {
+      opacity: 0.25;
+      transform: translateY(-20px);
+    }
+
+    .sun-wrap {
+      position: absolute;
+      top: 24px;
+      right: 5vw;
+      width: 112px;
+      height: 112px;
+      z-index: 2;
+      animation: sunFloat 7s ease-in-out infinite;
+    }
+
+    .sun-rays {
+      transform-origin: 56px 56px;
+      animation: spinSlow 28s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes sunFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .cloud {
+      position: absolute;
+      z-index: 1;
+      opacity: 0.92;
+      filter: drop-shadow(0 6px 0 rgba(58, 23, 40, 0.06));
+    }
+
+    .cloud-1 {
+      top: 13%;
+      width: 170px;
+      animation: driftRight 44s linear infinite;
+      animation-delay: -6s;
+    }
+
+    .cloud-2 {
+      top: 20%;
+      width: 120px;
+      opacity: 0.78;
+      animation: driftRight 58s linear infinite;
+      animation-delay: -32s;
+    }
+
+    .cloud-3 {
+      top: 13%;
+      width: 145px;
+      opacity: 0.85;
+      animation: driftRight 50s linear infinite;
+      animation-delay: -19s;
+    }
+
+    .cloud-4 {
+      top: 32%;
+      width: 96px;
+      opacity: 0.6;
+      animation: driftRight 66s linear infinite;
+      animation-delay: -45s;
+    }
+
+    @keyframes driftRight {
+      0% { transform: translateX(-220px); }
+      100% { transform: translateX(calc(100vw + 220px)); }
+    }
+
+    .floating-bits {
+      position: absolute;
+      inset: 0;
+    }
+
+    .ambient-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 130, 178, 0.28);
+      border: 2px solid rgba(255, 108, 163, 0.35);
+      animation: bubbleRise linear infinite;
+    }
+
+    @keyframes bubbleRise {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.8);
+        opacity: 0;
+      }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.65; }
+      100% {
+        transform: translateY(-48vh) translateX(26px) scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    /* Meadow hills at bottom (home view) */
+    .meadow-layer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 42px;
+      height: 185px;
+      pointer-events: none;
+      z-index: 1;
+      transition: transform 0.6s var(--bounce-out), opacity 0.45s ease;
+    }
+
+    body.has-results .meadow-layer {
+      transform: translateY(180px);
+      opacity: 0;
+    }
+
+    .meadow-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .meadow-prop {
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .prop-fence {
+      left: clamp(8px, 4vw, 68px);
+      bottom: 40px;
+      width: clamp(72px, 14vw, 126px);
+    }
+
+    .prop-mud {
+      right: clamp(8px, 5vw, 90px);
+      bottom: 14px;
+      width: clamp(112px, 18vw, 190px);
+    }
+
+    .prop-flower-l {
+      left: clamp(82px, 14vw, 220px);
+      bottom: 24px;
+      width: clamp(32px, 4vw, 44px);
+    }
+
+    .prop-flower-r {
+      right: clamp(120px, 21vw, 310px);
+      bottom: 28px;
+      width: clamp(30px, 3.8vw, 40px);
+    }
+
+    .flower-sway {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: sway 3.8s ease-in-out infinite;
+    }
+
+    .flower-sway.delay {
+      animation-delay: -1.6s;
+      animation-duration: 4.4s;
+    }
+
+    .flower-sway.delay2 {
+      animation-delay: -2.4s;
+      animation-duration: 3.4s;
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4.5deg); }
+    }
+
+    .mud-ripple {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ripplePulse 3.2s ease-out infinite;
+    }
+
+    .mud-ripple.r2 {
+      animation-delay: -1.6s;
+    }
+
+    @keyframes ripplePulse {
+      0% { transform: scale(0.5); opacity: 0.8; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+
+    .mud-bubble {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mudPop 2.8s ease-in-out infinite;
+    }
+
+    .mud-bubble.b2 {
+      animation-delay: -1.2s;
+      animation-duration: 3.5s;
+    }
+
+    @keyframes mudPop {
+      0%, 100% { transform: scale(0.2); opacity: 0; }
+      40% { transform: scale(1.05); opacity: 0.95; }
+      55% { transform: scale(1.25); opacity: 0.9; }
+      60% { transform: scale(0.1); opacity: 0; }
+    }
+
+    /* Confetti Layer */
+    #fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2000;
+      overflow: hidden;
+    }
+
+    .fx-item {
+      position: fixed;
+      left: 0;
+      top: 0;
+      font-weight: 900;
+      user-select: none;
+      white-space: nowrap;
+      will-change: transform, opacity;
+      text-shadow: 0 2px 0 rgba(58, 23, 40, 0.25);
+    }
+
+    .fx-word {
+      background: #fff;
+      color: var(--pink-600);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 13px;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    /* ============================================================
+       MAIN LAYOUT WRAPPER
+       ============================================================ */
+    .wrapper {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 130px;
+      transition: padding 0.4s ease;
+    }
+
+    body.has-results .wrapper {
+      justify-content: flex-start;
+      align-items: stretch;
+      padding: 0 0 40px;
+    }
+
+    /* ============================================================
+       HEADER & LOGO
+       ============================================================ */
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 720px;
+      transition: all 0.4s var(--bounce-out);
+    }
+
+    body.has-results header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      flex-direction: row;
+      flex-wrap: wrap;
+      max-width: 100%;
+      gap: 14px 20px;
+      padding: 12px 24px;
+      background: rgba(255, 244, 249, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 3px solid var(--ink);
+      box-shadow: 0 4px 0 rgba(58, 23, 40, 0.08);
+      align-items: center;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 8px;
+      padding: 4px 8px;
+      border-radius: 20px;
+      transition: transform 0.25s var(--spring);
+      position: relative;
+    }
+
+    .logo:hover {
+      transform: scale(1.03);
+    }
+
+    .logo:active {
+      transform: scale(0.96);
+    }
+
+    body.has-results .logo {
+      margin-bottom: 0;
+      gap: 9px;
+      padding: 2px 4px;
+    }
+
+    /* Compact snout icon in header */
+    .snout-badge {
+      width: 56px;
+      height: 42px;
+      background: linear-gradient(180deg, #ffabc8 0%, #ff79a8 100%);
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 0 var(--ink), inset 0 4px 0 rgba(255, 255, 255, 0.55);
+      flex-shrink: 0;
+      animation: snoutBreathe 3s ease-in-out infinite;
+      transition: transform 0.2s var(--spring);
+    }
+
+    .logo:hover .snout-badge {
+      animation: snoutWiggle 0.45s var(--spring) infinite;
+    }
+
+    body.has-results .snout-badge {
+      width: 44px;
+      height: 33px;
+      gap: 7px;
+      box-shadow: 0 3px 0 var(--ink), inset 0 3px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .snout-badge .nostril {
+      width: 9px;
+      height: 14px;
+      background: var(--ink);
+      border-radius: 50%;
+    }
+
+    body.has-results .snout-badge .nostril {
+      width: 7px;
+      height: 11px;
+    }
+
+    @keyframes snoutBreathe {
+      0%, 100% { transform: scale(1, 1); }
+      50% { transform: scale(1.05, 0.96); }
+    }
+
+    @keyframes snoutWiggle {
+      0%, 100% { transform: rotate(0deg) scale(1.08); }
+      25% { transform: rotate(-7deg) scale(1.1); }
+      75% { transform: rotate(7deg) scale(1.1); }
+    }
+
+    /* Hide compact snout on home screen since full animated piggy sits on search box */
+    body:not(.has-results) .logo .snout-badge {
+      display: none;
+    }
+
+    .logo-text {
+      display: inline-flex;
+      align-items: baseline;
+      font-size: clamp(36px, 7vw, 58px);
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      line-height: 1.05;
+      margin: 0;
+    }
+
+    body.has-results .logo-text {
+      font-size: clamp(22px, 3vw, 28px);
+      letter-spacing: -0.6px;
+    }
+
+    .letter {
+      display: inline-block;
+      color: var(--lc, var(--pink-500));
+      -webkit-text-stroke: 2.5px var(--ink);
+      paint-order: stroke fill;
+      text-shadow: 0 4px 0 var(--ink);
+      transform-origin: bottom center;
+      animation: letterBob 2.8s ease-in-out infinite;
+      animation-delay: calc(var(--i) * 0.08s);
+      transition: transform 0.2s var(--spring);
+    }
+
+    body.has-results .letter {
+      -webkit-text-stroke: 1.8px var(--ink);
+      text-shadow: 0 2.5px 0 var(--ink);
+      animation: none;
+    }
+
+    .logo:hover .letter {
+      animation: letterWave 0.55s var(--spring) calc(var(--i) * 0.04s);
+    }
+
+    @keyframes letterBob {
+      0%, 70%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+      85% { transform: translateY(-6px) rotate(calc(var(--rot, 0deg) * -1.2)); }
+    }
+
+    @keyframes letterWave {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-10px) scale(1.12) rotate(var(--rot, 0deg)); }
+      100% { transform: translateY(0) scale(1) rotate(var(--rot, 0deg)); }
+    }
+
+    .tagline {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+      text-align: center;
+      letter-spacing: 0.1px;
+      animation: fadeSlideUp 0.6s var(--spring) 0.15s both;
+    }
+
+    body.has-results .tagline {
+      display: none;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       HERO ANIMATED PIGGY MASCOT (HOME)
+       ============================================================ */
+    .search-area {
+      width: 100%;
+      max-width: 630px;
+      position: relative;
+    }
+
+    body.has-results .search-area {
+      flex: 1;
+      min-width: 240px;
+      max-width: 610px;
+    }
+
+    .mascot-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      height: 146px;
+      margin-bottom: -18px;
+      z-index: 6;
+      pointer-events: none;
+      animation: mascotPopIn 0.55s var(--spring) both;
+    }
+
+    body.has-results .mascot-stage {
+      display: none;
+    }
+
+    @keyframes mascotPopIn {
+      0% { transform: translateY(36px) scale(0.7); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .piggy-btn {
+      pointer-events: auto;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      width: 220px;
+      height: 150px;
+      position: relative;
+      transform-origin: bottom center;
+      transition: transform 0.25s var(--spring);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .piggy-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    .piggy-btn.booped {
+      animation: piggyBoop 0.55s var(--spring);
+    }
+
+    .piggy-btn.excited {
+      animation: piggyJump 0.5s var(--spring) 2;
+    }
+
+    @keyframes piggyBoop {
+      0% { transform: scale(1, 1); }
+      25% { transform: scale(1.12, 0.86) rotate(-3deg); }
+      55% { transform: scale(0.95, 1.08) rotate(3deg); }
+      80% { transform: scale(1.03, 0.98) rotate(-1deg); }
+      100% { transform: scale(1, 1); }
+    }
+
+    @keyframes piggyJump {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      35% { transform: translateY(-16px) scale(0.96, 1.05); }
+      75% { transform: translateY(0) scale(1.06, 0.93); }
+    }
+
+    /* SVG animated parts */
+    .pig-head-group {
+      transform-origin: 120px 110px;
+      animation: headBob 3.6s ease-in-out infinite;
+    }
+
+    .piggy-btn.typing .pig-head-group {
+      animation: headTypeBob 0.42s ease-in-out infinite;
+    }
+
+    @keyframes headBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(3px) rotate(1deg); }
+    }
+
+    @keyframes headTypeBob {
+      0%, 100% { transform: translateY(4px) rotate(-1.5deg); }
+      50% { transform: translateY(7px) rotate(1.5deg); }
+    }
+
+    .ear-left {
+      transform-origin: 76px 56px;
+      animation: earTwitchL 5.2s ease-in-out infinite;
+    }
+
+    .ear-right {
+      transform-origin: 164px 56px;
+      animation: earTwitchR 6.1s ease-in-out infinite;
+    }
+
+    .piggy-btn:hover .ear-left,
+    .piggy-btn.typing .ear-left {
+      animation: earPerkL 0.6s var(--spring) infinite alternate;
+    }
+
+    .piggy-btn:hover .ear-right,
+    .piggy-btn.typing .ear-right {
+      animation: earPerkR 0.6s var(--spring) infinite alternate;
+    }
+
+    @keyframes earTwitchL {
+      0%, 82%, 100% { transform: rotate(0deg); }
+      86% { transform: rotate(-13deg); }
+      90% { transform: rotate(4deg); }
+      94% { transform: rotate(-8deg); }
+    }
+
+    @keyframes earTwitchR {
+      0%, 74%, 100% { transform: rotate(0deg); }
+      78% { transform: rotate(12deg); }
+      83% { transform: rotate(-5deg); }
+      88% { transform: rotate(7deg); }
+    }
+
+    @keyframes earPerkL {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-11deg); }
+    }
+
+    @keyframes earPerkR {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(11deg); }
+    }
+
+    .snout-group {
+      transform-origin: 120px 104px;
+      animation: snoutSniffIdle 4s ease-in-out infinite;
+    }
+
+    .piggy-btn.typing .snout-group {
+      animation: snoutSniffFast 0.28s ease-in-out infinite;
+    }
+
+    @keyframes snoutSniffIdle {
+      0%, 70%, 100% { transform: scale(1, 1); }
+      78% { transform: scale(1.06, 0.94); }
+      86% { transform: scale(0.98, 1.05); }
+      92% { transform: scale(1.05, 0.96); }
+    }
+
+    @keyframes snoutSniffFast {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      50% { transform: scale(1.09, 0.91) translateY(-1.5px); }
+    }
+
+    .eye-lid {
+      transform-box: fill-box;
+      transform-origin: center top;
+      transform: scaleY(0);
+      animation: eyeBlink 4.8s ease-in-out infinite;
+    }
+
+    @keyframes eyeBlink {
+      0%, 92%, 98%, 100% { transform: scaleY(0); }
+      95% { transform: scaleY(1); }
+    }
+
+    .pupil-group {
+      transition: transform 0.14s ease-out;
+    }
+
+    .pig-tail {
+      transform-origin: 174px 116px;
+      animation: tailWag 1.8s ease-in-out infinite;
+    }
+
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(-8deg); }
+      50% { transform: rotate(14deg); }
+    }
+
+    .mouth-excited {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .mouth-smile {
+      opacity: 1;
+      transition: opacity 0.15s ease;
+    }
+
+    .piggy-btn.booped .mouth-excited,
+    .piggy-btn.excited .mouth-excited {
+      opacity: 1;
+    }
+
+    .piggy-btn.booped .mouth-smile,
+    .piggy-btn.excited .mouth-smile {
+      opacity: 0;
+    }
+
+    .speech-bubble {
+      position: absolute;
+      top: 12px;
+      right: -34px;
+      background: #fff;
+      color: var(--pink-600);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 4px 0 var(--ink);
+      white-space: nowrap;
+      opacity: 0;
+      transform: scale(0.4) rotate(-8deg);
+      transform-origin: left bottom;
+      transition: transform 0.3s var(--spring), opacity 0.2s ease;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: 8px;
+      bottom: -9px;
+      width: 12px;
+      height: 12px;
+      background: #fff;
+      border-left: 3px solid var(--ink);
+      border-bottom: 3px solid var(--ink);
+      transform: rotate(-45deg);
+    }
+
+    .speech-bubble.visible {
+      opacity: 1;
+      transform: scale(1) rotate(5deg);
+    }
+
+    /* ============================================================
+       SEARCH BOX (CARTOON STICKER PILL)
+       ============================================================ */
+    .search-box {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 3.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 7px 8px 7px 20px;
+      box-shadow: 0 7px 0 var(--ink), 0 12px 24px rgba(58, 23, 40, 0.12);
+      transition: transform 0.22s var(--spring), box-shadow 0.22s var(--spring), border-color 0.2s;
+    }
+
+    body.has-results .search-box {
+      border-width: 3px;
+      padding: 5px 6px 5px 16px;
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    .search-box:focus-within {
+      transform: translateY(-2px);
+      box-shadow: 0 9px 0 var(--ink), 0 0 0 5px rgba(255, 108, 163, 0.28);
+    }
+
+    body.has-results .search-box:focus-within {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 var(--ink), 0 0 0 4px rgba(255, 108, 163, 0.25);
+    }
+
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      font-family: var(--font-fun);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 9px 4px;
+      background: transparent;
+      color: var(--ink);
+    }
+
+    body.has-results .search-box input {
+      font-size: 15px;
+      padding: 7px 4px;
+    }
+
+    .search-box input::placeholder {
+      color: #b48ca0;
+      font-weight: 600;
+    }
+
+    .clear-btn {
+      background: var(--pink-100);
+      border: 2px solid var(--ink);
+      color: var(--ink);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.18s var(--spring), background 0.18s;
+    }
+
+    .clear-btn.visible {
+      display: inline-flex;
+      animation: popScale 0.25s var(--spring);
+    }
+
+    .clear-btn:hover {
+      background: var(--pink-200);
+      transform: scale(1.12) rotate(10deg);
+    }
+
+    @keyframes popScale {
+      from { transform: scale(0); }
+      to { transform: scale(1); }
+    }
+
+    .icon-search-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(180deg, #ff6fa6 0%, #ff3e83 100%);
+      color: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-family: var(--font-fun);
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 0 var(--ink), inset 0 3px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.15s var(--spring), box-shadow 0.15s var(--spring), filter 0.15s;
+    }
+
+    body.has-results .icon-search-btn {
+      padding: 8px 16px;
+      font-size: 14px;
+      box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .icon-search-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 var(--ink), inset 0 3px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    .icon-search-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    /* ============================================================
+       HOME BUTTONS & QUICK CHIPS
+       ============================================================ */
+    .home-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 22px;
+      flex-wrap: wrap;
+      animation: fadeSlideUp 0.4s var(--spring) 0.06s both;
+    }
+
+    body.has-results .home-buttons {
+      display: none;
+    }
+
+    .btn-cartoon {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      color: var(--ink);
+      padding: 11px 20px;
+      border-radius: 16px;
+      font-family: var(--font-fun);
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--ink);
+      transition: transform 0.18s var(--spring), box-shadow 0.18s var(--spring), background 0.18s;
+    }
+
+    .btn-cartoon:hover {
+      background: var(--pink-50);
+      transform: translateY(-3px) rotate(-1deg);
+      box-shadow: 0 7px 0 var(--ink);
+    }
+
+    .btn-cartoon:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .btn-cartoon.btn-gold {
+      background: linear-gradient(180deg, #ffe08a 0%, #ffc247 100%);
+    }
+
+    .btn-cartoon.btn-gold:hover {
+      background: linear-gradient(180deg, #ffe8a3 0%, #ffcb5e 100%);
+      transform: translateY(-3px) rotate(1.5deg);
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 18px;
+      animation: fadeSlideUp 0.42s var(--spring) 0.1s both;
+    }
+
+    body.has-results .quick-chips {
+      display: none;
+    }
+
+    .quick-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      opacity: 0.85;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid var(--ink);
+      color: var(--ink);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: var(--font-fun);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2.5px 0 var(--ink);
+      transition: transform 0.18s var(--spring), background 0.18s, box-shadow 0.18s;
+    }
+
+    .chip:hover {
+      background: var(--pink-200);
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 4.5px 0 var(--ink);
+    }
+
+    .chip:active {
+      transform: translateY(2px);
+      box-shadow: 0 0.5px 0 var(--ink);
+    }
+
+    /* ============================================================
+       CONTROLS BAR (DIALECT SWITCH + TOGGLES)
+       ============================================================ */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 22px;
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(8px);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 0 4px 0 rgba(58, 23, 40, 0.14);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      animation: fadeSlideUp 0.44s var(--spring) 0.14s both;
+    }
+
+    body.has-results .controls {
+      margin-top: 0;
+      border-radius: 0;
+      border: none;
+      border-bottom: 2px solid rgba(58, 23, 40, 0.12);
+      background: #fff;
+      box-shadow: none;
+      justify-content: flex-start;
+      padding: 10px 24px;
+      animation: none;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--pink-100);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px;
+      position: relative;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-fun);
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.25s var(--spring), transform 0.18s var(--spring);
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: var(--pink-500);
+      color: #fff;
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .seg-btn:not(.active):hover {
+      color: var(--ink);
+      transform: scale(1.03);
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .toggle-pill input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: #e9dce3;
+      border: 2px solid var(--ink);
+      position: relative;
+      transition: background 0.22s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--ink);
+      transition: transform 0.26s var(--spring);
+    }
+
+    .toggle-pill input:checked + .toggle-track {
+      background: #67d66b;
+    }
+
+    .toggle-pill input:checked + .toggle-track .toggle-thumb {
+      transform: translateX(18px);
+    }
+
+    .toggle-pill input:focus-visible + .toggle-track {
+      outline: 3px solid var(--pink-400);
+      outline-offset: 2px;
+    }
+
+    /* ============================================================
+       RESULTS AREA
+       ============================================================ */
+    #results-container {
+      display: none;
+      width: 100%;
+      max-width: 820px;
+      padding: 18px 24px 36px;
+    }
+
+    body.has-results #results-container {
+      display: block;
+    }
+
+    .cat-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .cat-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: var(--font-fun);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2.5px 0 var(--ink);
+      transition: transform 0.18s var(--spring), background 0.18s, color 0.18s, box-shadow 0.18s;
+    }
+
+    .cat-tab:hover {
+      background: var(--pink-100);
+      transform: translateY(-2px);
+    }
+
+    .cat-tab.active {
+      background: linear-gradient(180deg, #ff6fa6 0%, #ff4788 100%);
+      color: #fff;
+      border-color: var(--ink);
+      box-shadow: 0 2.5px 0 var(--ink);
+    }
+
+    .stats {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      background: #fff;
+      border: 2px dashed #e2b8cb;
+      border-radius: 12px;
+      padding: 7px 12px;
+      margin-bottom: 18px;
+    }
+
+    .stats .human-stats {
+      color: #8f6b7d;
+      font-weight: 600;
+    }
+
+    /* Animated Digging / Sniffing Loader */
+    .dig-loader {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 20px;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .dig-loader.active {
+      display: flex;
+      animation: fadeSlideUp 0.25s var(--spring);
+    }
+
+    .dig-pig {
+      width: 112px;
+      height: 84px;
+      animation: digBounce 0.34s ease-in-out infinite alternate;
+    }
+
+    @keyframes digBounce {
+      from { transform: translateY(0) rotate(-6deg); }
+      to { transform: translateY(-10px) rotate(6deg); }
+    }
+
+    .dirt-clod {
+      animation: dirtFly 0.45s ease-out infinite;
+    }
+
+    .dirt-clod.d2 {
+      animation-delay: 0.18s;
+    }
+
+    @keyframes dirtFly {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(22px, -24px) scale(0.3); opacity: 0; }
+    }
+
+    .dig-status {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--pink-600);
+    }
+
+    /* Result Cards */
+    #resultsList {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .result-card {
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: 0 5px 0 var(--ink);
+      transition: transform 0.22s var(--spring), box-shadow 0.22s var(--spring), background 0.2s;
+      opacity: 0;
+      animation: cardPopIn 0.48s var(--spring) forwards;
+      animation-delay: calc(var(--idx, 0) * 0.07s);
+    }
+
+    .result-card:hover {
+      transform: translateY(-3px) rotate(-0.35deg);
+      box-shadow: 0 8px 0 var(--ink);
+      background: #fffcfe;
+    }
+
+    .result-card.dialect-flip {
+      animation: dialectJello 0.42s var(--spring);
+      opacity: 1;
+    }
+
+    @keyframes cardPopIn {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes dialectJello {
+      0% { transform: scale(1, 1); }
+      30% { transform: scale(1.025, 0.96); }
+      55% { transform: scale(0.985, 1.02); }
+      100% { transform: scale(1, 1); }
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .site-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 2px solid var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 0 var(--ink);
+      background: var(--badge-bg, var(--pink-100));
+    }
+
+    .site-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .site-name {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .result-url {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--url);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cat-badge {
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--badge-bg, var(--pink-100));
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .card-main {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .card-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .result-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--link);
+      text-decoration: none;
+      display: inline-block;
+      margin-bottom: 6px;
+      cursor: pointer;
+      line-height: 1.28;
+      transition: color 0.15s, transform 0.18s var(--spring);
+    }
+
+    .result-title:hover {
+      color: var(--pink-600);
+      text-decoration: underline;
+      text-decoration-thickness: 2.5px;
+      text-underline-offset: 3px;
+    }
+
+    .result-snippet {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #462a39;
+      font-weight: 600;
+    }
+
+    /* Mini cartoon thumbnail for video / shop / weather */
+    .video-thumb {
+      width: 124px;
+      height: 76px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(135deg, #ff99bf 0%, #ffd580 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+      overflow: hidden;
+      transition: transform 0.2s var(--spring);
+    }
+
+    .video-thumb:hover {
+      transform: scale(1.06) rotate(2deg);
+    }
+
+    .play-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: var(--pink-600);
+      box-shadow: 0 2px 0 var(--ink);
+      transition: transform 0.2s var(--spring);
+    }
+
+    .video-thumb:hover .play-circle {
+      transform: scale(1.16);
+    }
+
+    .thumb-dur {
+      position: absolute;
+      bottom: 4px;
+      right: 5px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+      line-height: 1.2;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 11px;
+    }
+
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--pink-50);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-family: var(--font-fun);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--ink);
+      transition: transform 0.16s var(--spring), background 0.16s;
+    }
+
+    .mini-btn:hover {
+      background: var(--pink-200);
+      transform: translateY(-1px);
+    }
+
+    .mini-btn:active {
+      transform: translateY(1.5px);
+      box-shadow: 0 0.5px 0 var(--ink);
+    }
+
+    .acorn-rating {
+      font-size: 12px;
+      font-weight: 900;
+      color: #8a5600;
+      background: #fff4cf;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 9px;
+    }
+
+    /* Smooth animated accordion for human translation */
+    .human-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s var(--bounce-out), margin-top 0.28s ease;
+      margin-top: 0;
+    }
+
+    .result-card.show-local-human .human-collapse,
+    body.show-human .human-collapse {
+      grid-template-rows: 1fr;
+      margin-top: 10px;
+    }
+
+    body.show-human .mini-btn[data-peek] {
+      display: none;
+    }
+
+    .human-collapse-inner {
+      overflow: hidden;
+    }
+
+    .human-preview {
+      padding: 10px 13px;
+      background: #fff6fa;
+      border: 2px dashed var(--pink-400);
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .human-preview strong {
+      color: var(--pink-600);
+    }
+
+    /* ============================================================
+       MODAL (ANIMATED MOCK BROWSER WINDOW)
+       ============================================================ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 23, 40, 0.52);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 660px;
+      border-radius: 24px;
+      border: 3.5px solid var(--ink);
+      overflow: hidden;
+      box-shadow: 0 10px 0 var(--ink), 0 24px 50px rgba(58, 23, 40, 0.35);
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      transform: scale(0.84) translateY(24px);
+      transition: transform 0.36s var(--spring);
+    }
+
+    .modal-overlay.open .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+      background: linear-gradient(180deg, #ffe7f1 0%, #ffd6e7 100%);
+      padding: 12px 16px;
+      border-bottom: 3px solid var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .browser-dots {
+      display: inline-flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .b-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+    }
+
+    .b-dot.r { background: #ff6b8b; }
+    .b-dot.y { background: #ffd15c; }
+    .b-dot.g { background: #77df7a; }
+
+    .modal-url {
+      flex: 1;
+      min-width: 0;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--url);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-close {
+      background: var(--pink-500);
+      color: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 5px 12px;
+      font-family: var(--font-fun);
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+      flex-shrink: 0;
+      transition: transform 0.16s var(--spring);
+    }
+
+    .modal-close:hover {
+      background: var(--pink-600);
+      transform: scale(1.06);
+    }
+
+    .modal-close:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .modal-body {
+      padding: 22px 24px 26px;
+      overflow-y: auto;
+      line-height: 1.7;
+    }
+
+    .modal-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .modal-body h2 {
+      color: var(--ink);
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.28;
+      margin-bottom: 14px;
+    }
+
+    .modal-pig-text {
+      font-size: 16.5px;
+      line-height: 1.9;
+      font-weight: 700;
+      color: var(--ink);
+      background: #fff8fc;
+      border: 2.5px solid #f5cbe0;
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+    }
+
+    .karaoke-word {
+      display: inline;
+      border-radius: 7px;
+      padding: 2px 3px;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .karaoke-word.speaking {
+      display: inline-block;
+      background: var(--pink-500);
+      color: #fff;
+      transform: scale(1.1) rotate(-1.5deg);
+      box-shadow: 0 2px 0 var(--ink);
+      padding: 0 6px;
+      margin: 0 2px;
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .modal-human {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: #fffdf5;
+      border: 2.5px dashed var(--gold-dark);
+      border-radius: 16px;
+      font-size: 14px;
+      color: var(--ink-soft);
+      font-weight: 600;
+      display: none;
+      animation: fadeSlideUp 0.28s var(--spring);
+    }
+
+    .modal-human.visible {
+      display: block;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 62px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px) scale(0.88);
+      background: var(--ink);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 2.5px solid #fff;
+      box-shadow: 0 6px 20px rgba(58, 23, 40, 0.3);
+      font-size: 13.5px;
+      font-weight: 800;
+      z-index: 2500;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s var(--spring), opacity 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    footer {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      padding: 11px 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--meadow-2);
+      border-top: 3px solid var(--meadow-line);
+    }
+
+    body.has-results footer {
+      background: #fff0f6;
+      border-top: 2px solid #f2c4d7;
+      color: var(--ink-soft);
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 640px) {
+      .wrapper {
+        padding: 56px 12px 86px;
+        justify-content: flex-start;
+      }
+
+      body.has-results header {
+        padding: 12px 14px 14px;
+        gap: 10px;
+      }
+
+      body.has-results .search-area {
+        min-width: 100%;
+      }
+
+      body.has-results .controls {
+        padding: 9px 14px;
+        gap: 8px 12px;
+      }
+
+      #results-container {
+        padding: 14px 12px 30px;
+      }
+
+      .tagline {
+        font-size: 13.5px;
+        margin-bottom: 4px;
+      }
+
+      .mascot-stage {
+        height: 134px;
+        margin-bottom: -16px;
+      }
+
+      .piggy-btn {
+        width: 196px;
+        height: 134px;
+      }
+
+      .speech-bubble {
+        right: -10px;
+        top: 4px;
+        font-size: 12px;
+      }
+
+      .home-buttons {
+        margin-top: 12px;
+        gap: 8px;
+      }
+
+      .btn-cartoon {
+        padding: 8px 13px;
+        font-size: 13px;
+      }
+
+      .quick-chips {
+        margin-top: 10px;
+        gap: 6px;
+      }
+
+      .quick-label {
+        width: 100%;
+        text-align: center;
+      }
+
+      .chip {
+        padding: 4px 10px;
+        font-size: 12px;
+      }
+
+      .prop-fence {
+        bottom: 24px;
+      }
+
+      .prop-mud {
+        bottom: 10px;
+      }
+
+      .controls {
+        border-radius: 20px;
+        padding: 8px 10px;
+        margin-top: 14px;
+        gap: 8px 12px;
+        font-size: 12px;
+      }
+
+      .meadow-layer {
+        height: 120px;
+        bottom: 38px;
+      }
+
+      footer {
+        font-size: 12px;
+        padding: 9px 10px;
+      }
+
+      .card-main {
+        flex-direction: column;
+      }
+
+      .video-thumb {
+        width: 100%;
+        height: 92px;
+      }
+
+      .sun-wrap {
+        width: 50px;
+        height: 50px;
+        top: 6px;
+        right: 10px;
+      }
+
+      .search-box input {
+        font-size: 14.5px;
+        padding: 7px 2px;
+      }
+
+      .icon-search-btn span.btn-label {
+        display: inline;
+      }
+
+      .icon-search-btn {
+        padding: 8px 12px;
+        font-size: 13.5px;
+      }
+
+      .search-box {
+        padding: 5px 6px 5px 14px;
+      }
+
+      .modal-body {
+        padding: 16px 16px 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated Sky Layer -->
+  <div class="sky-layer" aria-hidden="true">
+    <svg class="sun-wrap" viewBox="0 0 112 112" fill="none">
+      <g class="sun-rays" stroke="#ffb830" stroke-width="5" stroke-linecap="round">
+        <line x1="56" y1="6" x2="56" y2="18"/>
+        <line x1="56" y1="94" x2="56" y2="106"/>
+        <line x1="6" y1="56" x2="18" y2="56"/>
+        <line x1="94" y1="56" x2="106" y2="56"/>
+        <line x1="20.6" y1="20.6" x2="29.1" y2="29.1"/>
+        <line x1="82.9" y1="82.9" x2="91.4" y2="91.4"/>
+        <line x1="91.4" y1="20.6" x2="82.9" y2="29.1"/>
+        <line x1="29.1" y1="82.9" x2="20.6" y2="91.4"/>
+      </g>
+      <circle cx="56" cy="56" r="28" fill="#ffe169" stroke="#3a1728" stroke-width="3.5"/>
+      <ellipse cx="47" cy="48" rx="6" ry="4" fill="#fff5b8" transform="rotate(-25 47 48)"/>
+      <circle cx="46" cy="55" r="2.8" fill="#3a1728"/>
+      <circle cx="66" cy="55" r="2.8" fill="#3a1728"/>
+      <path d="M49 63 Q56 70 63 63" stroke="#3a1728" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <ellipse cx="40" cy="61" rx="4.5" ry="2.6" fill="#ff9bb5" opacity="0.7"/>
+      <ellipse cx="72" cy="61" rx="4.5" ry="2.6" fill="#ff9bb5" opacity="0.7"/>
+    </svg>
+
+    <svg class="cloud cloud-1" viewBox="0 0 180 76" fill="none">
+      <path d="M36 62h108c17 0 28-10 28-23 0-12-9-22-22-23-5-11-17-16-30-14-8-9-22-12-34-6-10 5-17 14-19 24-12-2-23 6-24 18-12 2-19 10-19 16 0 5 5 8 12 8z" fill="#ffffff" stroke="#d8ecf8" stroke-width="3"/>
+    </svg>
+    <svg class="cloud cloud-2" viewBox="0 0 160 68" fill="none">
+      <path d="M28 56h104c14 0 22-9 22-20 0-11-9-20-21-20-7-11-22-16-36-11-11-9-29-7-38 6-14-2-28 8-30 22-9 3-14 9-14 15 0 4 5 8 13 8z" fill="#ffffff" stroke="#e4eef9" stroke-width="3"/>
+    </svg>
+    <svg class="cloud cloud-3" viewBox="0 0 180 76" fill="none">
+      <path d="M36 62h108c17 0 28-10 28-23 0-12-9-22-22-23-5-11-17-16-30-14-8-9-22-12-34-6-10 5-17 14-19 24-12-2-23 6-24 18-12 2-19 10-19 16 0 5 5 8 12 8z" fill="#fff9fc" stroke="#f0d9e6" stroke-width="3"/>
+    </svg>
+    <svg class="cloud cloud-4" viewBox="0 0 140 60" fill="none">
+      <path d="M26 50h88c13 0 20-8 20-18 0-9-8-17-18-17-6-10-20-14-32-9-10-8-25-6-32 5-13-2-24 7-26 19-8 3-12 8-12 13 0 4 4 7 12 7z" fill="#ffffff" stroke="#e5eef7" stroke-width="3"/>
+    </svg>
+
+    <div class="floating-bits" id="ambientBits"></div>
+  </div>
+
+  <!-- Meadow Hills + Mud Puddle Layer (Home View) -->
+  <div class="meadow-layer" aria-hidden="true">
+    <svg class="meadow-svg" viewBox="0 0 1440 190" preserveAspectRatio="xMidYMax slice" fill="none">
+      <!-- Back Hill -->
+      <path d="M-20 120 Q280 28 640 102 T1460 72 L1460 200 L-20 200 Z" fill="#ccf0b7" stroke="#85bf6b" stroke-width="3"/>
+      <!-- Front Hill -->
+      <path d="M-20 132 Q360 176 740 112 T1460 128 L1460 200 L-20 200 Z" fill="#a5e088" stroke="#5b9a43" stroke-width="3.5"/>
+    </svg>
+
+    <!-- Fence (stays visible on desktop and mobile) -->
+    <svg class="meadow-prop prop-fence" viewBox="0 0 124 72" fill="none">
+      <rect x="2" y="18" width="120" height="10" rx="4" fill="#c9956b" stroke="#3a1728" stroke-width="2.5"/>
+      <rect x="2" y="38" width="120" height="10" rx="4" fill="#c9956b" stroke="#3a1728" stroke-width="2.5"/>
+      <rect x="16" y="2" width="18" height="68" rx="6" fill="#dfb087" stroke="#3a1728" stroke-width="2.5"/>
+      <rect x="90" y="6" width="18" height="64" rx="6" fill="#dfb087" stroke="#3a1728" stroke-width="2.5"/>
+    </svg>
+
+    <!-- Swaying flowers (outer static positioning, inner CSS animation) -->
+    <svg class="meadow-prop prop-flower-l" viewBox="0 0 44 60" fill="none">
+      <g transform="translate(22, 42)">
+        <g class="flower-sway">
+          <path d="M0 16 Q-3 0 0 -18" stroke="#478731" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="-7" cy="-19" r="5" fill="#ff8db5" stroke="#3a1728" stroke-width="2"/>
+          <circle cx="7" cy="-19" r="5" fill="#ff8db5" stroke="#3a1728" stroke-width="2"/>
+          <circle cx="0" cy="-26" r="5" fill="#ff8db5" stroke="#3a1728" stroke-width="2"/>
+          <circle cx="0" cy="-12" r="5" fill="#ff8db5" stroke="#3a1728" stroke-width="2"/>
+          <circle cx="0" cy="-19" r="4.8" fill="#ffe169" stroke="#3a1728" stroke-width="2"/>
+        </g>
+      </g>
+    </svg>
+
+    <svg class="meadow-prop prop-flower-r" viewBox="0 0 40 56" fill="none">
+      <g transform="translate(20, 38)">
+        <g class="flower-sway delay2">
+          <path d="M0 16 Q-2 2 2 -14" stroke="#478731" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="-5.5" cy="-14" r="4.5" fill="#ffe169" stroke="#3a1728" stroke-width="2"/>
+          <circle cx="5.5" cy="-14" r="4.5" fill="#ffe169" stroke="#3a1728" stroke-width="2"/>
+          <circle cx="0" cy="-20" r="4.5" fill="#ffe169" stroke="#3a1728" stroke-width="2"/>
+          <circle cx="0" cy="-8" r="4.5" fill="#ffe169" stroke="#3a1728" stroke-width="2"/>
+          <circle cx="0" cy="-14" r="4" fill="#ff6ca3" stroke="#3a1728" stroke-width="2"/>
+        </g>
+      </g>
+    </svg>
+
+    <!-- Animated Mud Puddle (stays visible on desktop and mobile) -->
+    <svg class="meadow-prop prop-mud" viewBox="0 0 192 64" fill="none">
+      <g transform="translate(96, 36)">
+        <ellipse cx="0" cy="0" rx="88" ry="22" fill="#8f5d47" stroke="#3a1728" stroke-width="3"/>
+        <ellipse cx="-14" cy="-2" rx="64" ry="12" fill="#a9745b"/>
+        <ellipse class="mud-ripple" cx="12" cy="1" rx="22" ry="7" stroke="#c99a83" stroke-width="2.5" fill="none"/>
+        <ellipse class="mud-ripple r2" cx="-24" cy="2" rx="18" ry="6" stroke="#c99a83" stroke-width="2" fill="none"/>
+        <circle class="mud-bubble" cx="18" cy="-8" r="7" fill="#b8846c" stroke="#3a1728" stroke-width="2"/>
+        <circle class="mud-bubble b2" cx="-30" cy="-10" r="5.5" fill="#b8846c" stroke="#3a1728" stroke-width="2"/>
+        <path d="M-50 -4 Q-30 -10 -12 -6" stroke="#d5ad9a" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Confetti / Oink FX Container -->
+  <div id="fx-layer" aria-hidden="true"></div>
+
+  <!-- Main App Wrapper -->
+  <div class="wrapper">
+    <header>
+      <div class="logo" id="logoBtn" role="button" tabindex="0" title="Wróć na stronę główną MożeChrumknę" aria-label="MożeChrumknę – wróć na stronę główną">
+        <span class="snout-badge" aria-hidden="true">
+          <span class="nostril"></span>
+          <span class="nostril"></span>
+        </span>
+        <h1 class="logo-text">
+          <span class="letter" style="--i:0; --lc:#ff4d88; --rot:-3deg;">M</span><span class="letter" style="--i:1; --lc:#ff88b2; --rot:2deg;">o</span><span class="letter" style="--i:2; --lc:#ff5f4d; --rot:-2deg;">ż</span><span class="letter" style="--i:3; --lc:#ffb830; --rot:3deg;">e</span><span class="letter" style="--i:4; --lc:#8f5b49; --rot:-2deg;">C</span><span class="letter" style="--i:5; --lc:#a86b56; --rot:1deg;">h</span><span class="letter" style="--i:6; --lc:#8f5b49; --rot:-1deg;">r</span><span class="letter" style="--i:7; --lc:#724738; --rot:2deg;">u</span><span class="letter" style="--i:8; --lc:#a86b56; --rot:-2deg;">m</span><span class="letter" style="--i:9; --lc:#ff4d88; --rot:2deg;">k</span><span class="letter" style="--i:10; --lc:#ff7aa9; --rot:-3deg;">n</span><span class="letter" style="--i:11; --lc:#e02d71; --rot:2deg;">ę</span>
+        </h1>
+      </div>
+
+      <p class="tagline">Kliknij świnkę, wpisz pytanie i pozwól jej wyryć najlepsze wyniki! 🐽</p>
+
+      <div class="search-area">
+        <!-- Animated Cartoon Piggy Mascot perched over the Search Bar -->
+        <div class="mascot-stage">
+          <button type="button" class="piggy-btn" id="piggyBtn" aria-label="Pogłaszcz lub kliknij świnkę" title="Kliknij ryjek!">
+            <div class="speech-bubble" id="speechBubble">Chrum!</div>
+            <svg viewBox="0 0 240 164" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Curly animated tail peeking out -->
+              <g class="pig-tail">
+                <path d="M180 116 C198 112, 206 94, 193 90 C183 87, 179 102, 192 106 C204 110, 212 102, 211 91" stroke="#3a1728" stroke-width="10" stroke-linecap="round" fill="none"/>
+                <path d="M180 116 C198 112, 206 94, 193 90 C183 87, 179 102, 192 106 C204 110, 212 102, 211 91" stroke="#ff8cb5" stroke-width="5" stroke-linecap="round" fill="none"/>
+              </g>
+
+              <g class="pig-head-group">
+                <!-- Floppy Left Ear -->
+                <g class="ear-left">
+                  <path d="M84 56 C70 24, 46 18, 42 40 C39 58, 56 76, 76 74 Z" fill="#ff9ec2" stroke="#3a1728" stroke-width="4.5" stroke-linejoin="round"/>
+                  <path d="M74 60 C64 40, 52 38, 52 48 C52 58, 60 66, 70 66 Z" fill="#e65a90"/>
+                </g>
+
+                <!-- Floppy Right Ear -->
+                <g class="ear-right">
+                  <path d="M156 56 C170 24, 194 18, 198 40 C201 58, 184 76, 164 74 Z" fill="#ff9ec2" stroke="#3a1728" stroke-width="4.5" stroke-linejoin="round"/>
+                  <path d="M166 60 C176 40, 188 38, 188 48 C188 58, 180 66, 170 66 Z" fill="#e65a90"/>
+                </g>
+
+                <!-- Head & Chubby Body -->
+                <path d="M58 102 C58 58, 86 42, 120 42 C154 42, 182 58, 182 102 C182 132, 164 152, 120 152 C76 152, 58 132, 58 102 Z" fill="#ffaac9" stroke="#3a1728" stroke-width="4.5"/>
+                <!-- Forehead highlight -->
+                <ellipse cx="102" cy="60" rx="22" ry="9" fill="#ffd2e3" transform="rotate(-10 102 60)"/>
+                <!-- Soft lower shade -->
+                <path d="M64 114 C72 140, 96 148, 120 148 C144 148, 168 140, 176 114 C166 128, 146 135, 120 135 C94 135, 74 128, 64 114 Z" fill="#f27fa9" opacity="0.55"/>
+
+                <!-- Rosy Cheeks -->
+                <ellipse cx="77" cy="108" rx="11" ry="6.5" fill="#ff5d9a" opacity="0.55"/>
+                <ellipse cx="163" cy="108" rx="11" ry="6.5" fill="#ff5d9a" opacity="0.55"/>
+
+                <!-- Tiny Cute Eyebrows -->
+                <path d="M84 72 Q91 67 99 71" stroke="#3a1728" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M141 71 Q149 67 156 72" stroke="#3a1728" stroke-width="3.2" stroke-linecap="round"/>
+
+                <!-- Left Eye -->
+                <g>
+                  <circle cx="92" cy="87" r="11.5" fill="#fff" stroke="#3a1728" stroke-width="3.5"/>
+                  <g class="pupil-group" id="pupilLeft">
+                    <circle cx="92" cy="88" r="6" fill="#3a1728"/>
+                    <circle cx="89.5" cy="85" r="2.4" fill="#fff"/>
+                  </g>
+                  <path class="eye-lid" d="M80 87 A12 12 0 0 1 104 87 L104 89 Q92 94 80 89 Z" fill="#ffaac9" stroke="#3a1728" stroke-width="2.5"/>
+                </g>
+
+                <!-- Right Eye -->
+                <g>
+                  <circle cx="148" cy="87" r="11.5" fill="#fff" stroke="#3a1728" stroke-width="3.5"/>
+                  <g class="pupil-group" id="pupilRight">
+                    <circle cx="148" cy="88" r="6" fill="#3a1728"/>
+                    <circle cx="145.5" cy="85" r="2.4" fill="#fff"/>
+                  </g>
+                  <path class="eye-lid" d="M136 87 A12 12 0 0 1 160 87 L160 89 Q148 94 136 89 Z" fill="#ffaac9" stroke="#3a1728" stroke-width="2.5"/>
+                </g>
+
+                <!-- Mouth (switches between happy smile and excited Oink O!) -->
+                <path class="mouth-smile" d="M107 129 Q120 138 133 129" stroke="#3a1728" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                <g class="mouth-excited">
+                  <ellipse cx="120" cy="131" rx="8" ry="6.5" fill="#8b1d45" stroke="#3a1728" stroke-width="3"/>
+                  <ellipse cx="120" cy="134" rx="4.5" ry="2.5" fill="#ff74a2"/>
+                </g>
+
+                <!-- Big Expressive Animated Snout -->
+                <g class="snout-group">
+                  <ellipse cx="120" cy="107" rx="28" ry="20" fill="#ff82b0" stroke="#3a1728" stroke-width="4.2"/>
+                  <ellipse cx="111" cy="96" rx="10" ry="4" fill="#ffc2d8" transform="rotate(-12 111 96)"/>
+                  <ellipse cx="110" cy="107" rx="5.2" ry="8.5" fill="#4f162e" transform="rotate(-6 110 107)"/>
+                  <ellipse cx="130" cy="107" rx="5.2" ry="8.5" fill="#4f162e" transform="rotate(6 130 107)"/>
+                </g>
+              </g>
+
+              <!-- Cute Hooves resting on top of the Search Bar -->
+              <g>
+                <path d="M62 142 C62 132, 86 132, 86 142 L86 156 Q78 160 74 152 Q70 160 62 156 Z" fill="#ff9ec2" stroke="#3a1728" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M63 149 L74 149 L74 156 Q69 159 63 155 Z" fill="#df5b8c"/>
+                <path d="M74 149 L85 149 L85 155 Q79 159 74 156 Z" fill="#df5b8c"/>
+
+                <path d="M154 142 C154 132, 178 132, 178 142 L178 156 Q170 160 166 152 Q162 160 154 156 Z" fill="#ff9ec2" stroke="#3a1728" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M155 149 L166 149 L166 156 Q161 159 155 155 Z" fill="#df5b8c"/>
+                <path d="M166 149 L177 149 L177 155 Q171 159 166 156 Z" fill="#df5b8c"/>
+              </g>
+            </svg>
+          </button>
+        </div>
+
+        <form id="searchForm" class="search-box" role="search">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Zapytaj świnkę..."
+            autocomplete="off"
+            aria-label="Zapytanie do wyszukiwarki MożeChrumknę"
+          />
+          <button type="button" id="clearBtn" class="clear-btn" title="Wyczyść" aria-label="Wyczyść pole wyszukiwania">✕</button>
+          <button type="submit" class="icon-search-btn" id="submitSearchBtn">
+            <span aria-hidden="true">🐽</span>
+            <span class="btn-label">Chrumknij</span>
+          </button>
+        </form>
+
+        <div class="home-buttons">
+          <button type="button" class="btn-cartoon" id="mainSearchBtn">
+            <span aria-hidden="true">🔍</span> Szukaj w MożeChrumknę
+          </button>
+          <button type="button" class="btn-cartoon btn-gold" id="luckyBtn">
+            <span aria-hidden="true">🐷</span> Szczęśliwe Koryto
+          </button>
+        </div>
+
+        <div class="quick-chips" aria-label="Popularne pytania">
+          <span class="quick-label">Gorące z błotka:</span>
+          <button type="button" class="chip" data-q="błotne SPA dla początkujących">🛁 błotne SPA</button>
+          <button type="button" class="chip" data-q="jak nauczyć świnię programować">💻 świnia programista</button>
+          <button type="button" class="chip" data-q="placki ziemniaczane">🥔 placki ziemniaczane</button>
+          <button type="button" class="chip" data-q="najlepsze memy ze świnkami">😂 świńskie memy</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Controls Bar -->
+    <div class="controls" aria-label="Ustawienia wyszukiwarki">
+      <div class="segmented" role="group" aria-label="Wybór dialektu">
+        <button type="button" class="seg-btn active" data-dialect="pure" id="dialPureBtn">🐷 Czysty Świński</button>
+        <button type="button" class="seg-btn" data-dialect="latin" id="dialLatinBtn">🎓 Świńska Łacina</button>
+      </div>
+
+      <label class="toggle-pill" for="showHumanCheckbox">
+        <input type="checkbox" id="showHumanCheckbox" />
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        <span>Po ludzku</span>
+      </label>
+
+      <label class="toggle-pill" for="soundCheckbox">
+        <input type="checkbox" id="soundCheckbox" checked />
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        <span>Dźwięk chrum</span>
+      </label>
+    </div>
+
+    <!-- Results Section -->
+    <main id="results-container" aria-live="polite">
+      <div class="cat-tabs" id="catTabs" role="tablist" aria-label="Kategorie wyników">
+        <button type="button" class="cat-tab active" data-cat="all" role="tab" aria-selected="true">✨ Wszystko</button>
+        <button type="button" class="cat-tab" data-cat="wiki" role="tab" aria-selected="false">📚 Wiki</button>
+        <button type="button" class="cat-tab" data-cat="forum" role="tab" aria-selected="false">💬 Forum</button>
+        <button type="button" class="cat-tab" data-cat="news" role="tab" aria-selected="false">📢 Newsy</button>
+        <button type="button" class="cat-tab" data-cat="video" role="tab" aria-selected="false">🎬 Wideo</button>
+        <button type="button" class="cat-tab" data-cat="shop" role="tab" aria-selected="false">🌰 Sklep</button>
+        <button type="button" class="cat-tab" data-cat="weather" role="tab" aria-selected="false">🌦️ Pogoda</button>
+      </div>
+
+      <!-- Sniffing / Digging Loader -->
+      <div class="dig-loader" id="digLoader">
+        <svg class="dig-pig" viewBox="0 0 120 90" fill="none">
+          <g transform="translate(8,8)">
+            <ellipse cx="48" cy="44" rx="34" ry="26" fill="#ff9ec2" stroke="#3a1728" stroke-width="4"/>
+            <path d="M22 24 C10 10, 4 22, 16 32" fill="#ff9ec2" stroke="#3a1728" stroke-width="3.5" stroke-linejoin="round"/>
+            <ellipse cx="78" cy="46" rx="14" ry="11" fill="#ff73a5" stroke="#3a1728" stroke-width="3.5"/>
+            <circle cx="75" cy="44" r="2.3" fill="#3a1728"/>
+            <circle cx="82" cy="46" r="2.3" fill="#3a1728"/>
+            <circle cx="64" cy="34" r="4" fill="#3a1728"/>
+            <circle cx="63" cy="32.5" r="1.4" fill="#fff"/>
+            <path d="M28 66 L26 76 M40 66 L42 76 M60 66 L64 76" stroke="#3a1728" stroke-width="5" stroke-linecap="round"/>
+            <path d="M14 40 C2 36, 4 24, 14 26" stroke="#3a1728" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <!-- Flying dirt clods -->
+            <circle class="dirt-clod" cx="92" cy="60" r="5" fill="#9c6a51" stroke="#3a1728" stroke-width="2"/>
+            <circle class="dirt-clod d2" cx="88" cy="64" r="4" fill="#c9956b" stroke="#3a1728" stroke-width="2"/>
+          </g>
+        </svg>
+        <div class="dig-status" id="digStatus">Ryję w internecie...</div>
+      </div>
+
+      <div id="resultsContent">
+        <div class="stats" id="statsText"></div>
+        <div id="resultsList"></div>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <strong>MożeChrumknę</strong> &copy; 2026 – Animowana chlewna wyszukiwarka 🐽
+  </footer>
+
+  <!-- Animated Mock Browser Modal -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="browser-dots" aria-hidden="true">
+          <span class="b-dot r"></span>
+          <span class="b-dot y"></span>
+          <span class="b-dot g"></span>
+        </div>
+        <span class="modal-url" id="modalUrl"></span>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Zamknij okno">Zamknij ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-badge-row" id="modalBadgeRow"></div>
+        <h2 id="modalTitle"></h2>
+        <div class="modal-pig-text" id="modalContent"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cartoon btn-gold" id="readAloudBtn">
+            <span aria-hidden="true">🔊</span> Chrumkaj na głos
+          </button>
+          <button type="button" class="btn-cartoon" id="toggleModalHumanBtn">
+            <span aria-hidden="true">🗣️</span> Po ludzku
+          </button>
+          <button type="button" class="btn-cartoon" id="copyPigBtn">
+            <span aria-hidden="true">📋</span> Kopiuj po świńsku
+          </button>
+        </div>
+        <div class="modal-human" id="modalHumanBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ================================================================
+    // DOM REFERENCES
+    // ================================================================
+    const searchForm = document.getElementById("searchForm");
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const mainSearchBtn = document.getElementById("mainSearchBtn");
+    const luckyBtn = document.getElementById("luckyBtn");
+    const submitSearchBtn = document.getElementById("submitSearchBtn");
+    const logoBtn = document.getElementById("logoBtn");
+    const piggyBtn = document.getElementById("piggyBtn");
+    const speechBubble = document.getElementById("speechBubble");
+    const pupilLeft = document.getElementById("pupilLeft");
+    const pupilRight = document.getElementById("pupilRight");
+
+    const dialPureBtn = document.getElementById("dialPureBtn");
+    const dialLatinBtn = document.getElementById("dialLatinBtn");
+    const showHumanCheckbox = document.getElementById("showHumanCheckbox");
+    const soundCheckbox = document.getElementById("soundCheckbox");
+    const catTabs = document.getElementById("catTabs");
+    const digLoader = document.getElementById("digLoader");
+    const digStatus = document.getElementById("digStatus");
+    const resultsContent = document.getElementById("resultsContent");
+    const statsText = document.getElementById("statsText");
+    const resultsList = document.getElementById("resultsList");
+    const fxLayer = document.getElementById("fx-layer");
+    const ambientBits = document.getElementById("ambientBits");
+    const toastEl = document.getElementById("toast");
+
+    const modalOverlay = document.getElementById("modalOverlay");
+    const modalUrl = document.getElementById("modalUrl");
+    const modalBadgeRow = document.getElementById("modalBadgeRow");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalContent = document.getElementById("modalContent");
+    const modalHumanBox = document.getElementById("modalHumanBox");
+    const modalCloseBtn = document.getElementById("modalCloseBtn");
+    const toggleModalHumanBtn = document.getElementById("toggleModalHumanBtn");
+    const readAloudBtn = document.getElementById("readAloudBtn");
+    const copyPigBtn = document.getElementById("copyPigBtn");
+
+    let currentDialect = "pure";
+    let currentCategory = "all";
+    let lastQuery = "";
+    let searchTimer = null;
+    let bubbleTimer = null;
+    let typingTimer = null;
+    let toastTimer = null;
+    let karaokeTimer = null;
+    let karaokeActive = false;
+    let currentModalPigText = "";
+    let audioCtx = null;
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // ================================================================
+    // AMBIENT FLOATING BUBBLES
+    // ================================================================
+    (function spawnAmbientBubbles() {
+      if (prefersReducedMotion) return;
+      for (let i = 0; i < 12; i++) {
+        const dot = document.createElement("span");
+        dot.className = "ambient-dot";
+        const size = 8 + Math.random() * 16;
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${4 + Math.random() * 92}%`;
+        dot.style.bottom = `${18 + Math.random() * 24}%`;
+        dot.style.animationDuration = `${8 + Math.random() * 10}s`;
+        dot.style.animationDelay = `${-Math.random() * 14}s`;
+        ambientBits.appendChild(dot);
+      }
+    })();
+
+    // ================================================================
+    // ANIMATED PLACEHOLDER CYCLER
+    // ================================================================
+    const placeholders = [
+      "Zapytaj świnkę...",
+      "Czy świnia lata?",
+      "Gdzie są żołędzie?",
+      "Błotne SPA...",
+      "CV dla knura?"
+    ];
+    let phIdx = 0;
+    setInterval(() => {
+      if (document.activeElement === searchInput || searchInput.value.length > 0) return;
+      phIdx = (phIdx + 1) % placeholders.length;
+      searchInput.setAttribute("placeholder", placeholders[phIdx]);
+    }, 3600);
+
+    // ================================================================
+    // PIG LANGUAGE TRANSLATOR (PRESERVED & DETERMINISTIC)
+    // ================================================================
+    const shortPig = ["kwi", "oik", "chrr", "ryj", "fuk", "mlask"];
+    const midPig = ["chrum", "kwik", "oink", "kwiiik", "chruum", "śwink", "koryto", "chrumk"];
+    const longPig = ["chrumkacz", "kwiczenie", "chrumchrum", "ryjkowisko", "świństewko", "kwiikkkwik"];
+
+    function hashWord(word) {
+      let hash = 0;
+      for (let i = 0; i < word.length; i++) {
+        hash = (hash * 31 + word.charCodeAt(i)) >>> 0;
+      }
+      return hash;
+    }
+
+    function matchCase(original, translated) {
+      if (original === original.toUpperCase() && original.length > 1) {
+        return translated.toUpperCase();
+      }
+      if (original[0] === original[0].toUpperCase()) {
+        return translated.charAt(0).toUpperCase() + translated.slice(1);
+      }
+      return translated;
+    }
+
+    function toPurePig(text) {
+      return text.replace(/[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ]+/g, (word) => {
+        const h = hashWord(word.toLowerCase());
+        let pool = midPig;
+        if (word.length <= 3) pool = shortPig;
+        else if (word.length >= 8) pool = longPig;
+        return matchCase(word, pool[h % pool.length]);
+      });
+    }
+
+    function toPigLatin(text) {
+      const vowels = "aeiouyąęóAEIOUYĄĘÓ";
+      return text.replace(/[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ]+/g, (word) => {
+        if (word.length === 1) return word + "chrum";
+        if (vowels.includes(word[0])) return word + "kwik";
+        let firstVowelIdx = -1;
+        for (let i = 0; i < word.length; i++) {
+          if (vowels.includes(word[i])) {
+            firstVowelIdx = i;
+            break;
+          }
+        }
+        let result;
+        if (firstVowelIdx === -1) {
+          result = word + "chrum";
+        } else {
+          const head = word.slice(0, firstVowelIdx).toLowerCase();
+          const tail = word.slice(firstVowelIdx);
+          result = tail + head + "ay";
+        }
+        return matchCase(word, result);
+      });
+    }
+
+    function translatePig(text) {
+      return currentDialect === "latin" ? toPigLatin(text) : toPurePig(text);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ================================================================
+    // UPGRADED WEB AUDIO API PIGGY SYNTHESIZER (SINGLETON)
+    // ================================================================
+    function getAudioCtx() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playPigSound(kind = "oink", seed = null) {
+      if (!soundCheckbox.checked) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const jitter = seed !== null ? ((seed % 100) / 100 - 0.5) * 45 : (Math.random() - 0.5) * 35;
+
+        if (kind === "pop") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(420 + jitter * 2, now);
+          osc.frequency.exponentialRampToValueAtTime(760 + jitter, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.085);
+          return;
+        }
+
+        if (kind === "squeal") {
+          // Happy double squeal for Lucky / Boop
+          [0, 0.14].forEach((offset, i) => {
+            const osc = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+            osc.type = "sawtooth";
+            filter.type = "bandpass";
+            filter.frequency.setValueAtTime(980 + i * 240, now + offset);
+            filter.Q.value = 3.2;
+
+            const base = (i === 0 ? 480 : 620) + jitter;
+            osc.frequency.setValueAtTime(base, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(base * 1.48, now + offset + 0.08);
+            osc.frequency.exponentialRampToValueAtTime(base * 1.15, now + offset + 0.13);
+
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.linearRampToValueAtTime(0.11, now + offset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.15);
+          });
+          return;
+        }
+
+        // Expressive formant-filtered oink / grunt
+        const dur = kind === "grunt" ? 0.13 : 0.25;
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc1.type = "sawtooth";
+        osc2.type = "triangle";
+
+        const startF = (kind === "grunt" ? 130 : 155) + jitter * 0.6;
+        osc1.frequency.setValueAtTime(startF, now);
+        osc1.frequency.exponentialRampToValueAtTime(startF * 0.62, now + dur * 0.45);
+        osc1.frequency.exponentialRampToValueAtTime(startF * (kind === "grunt" ? 1.05 : 1.38), now + dur * 0.85);
+
+        osc2.frequency.setValueAtTime(startF * 2.02, now);
+        osc2.frequency.exponentialRampToValueAtTime(startF * 1.25, now + dur * 0.5);
+        osc2.frequency.exponentialRampToValueAtTime(startF * 2.3, now + dur * 0.9);
+
+        filter.type = "bandpass";
+        filter.Q.value = 2.6;
+        filter.frequency.setValueAtTime(420, now);
+        filter.frequency.exponentialRampToValueAtTime(290, now + dur * 0.45);
+        filter.frequency.exponentialRampToValueAtTime(860, now + dur * 0.88);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(kind === "grunt" ? 0.14 : 0.18, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + dur + 0.02);
+        osc2.stop(now + dur + 0.02);
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    // ================================================================
+    // CARTOON CONFETTI & COMIC SPEECH BUBBLE FX
+    // ================================================================
+    const oinkWords = ["CHRUM!", "KWIK!", "OINK!", "MLASK!", "RYJ!", "BŁOTKO!"];
+    const fxGlyphs = ["🐽", "✨", "💖", "🌰", "🫧", "♪"];
+
+    function spawnBurst(originEl, count = 10, withWord = true) {
+      if (prefersReducedMotion || !originEl) return;
+      const rect = originEl.getBoundingClientRect();
+      const ox = rect.left + rect.width / 2;
+      const oy = rect.top + rect.height / 2;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        const isWord = withWord && i === 0;
+        if (isWord) {
+          el.className = "fx-item fx-word";
+          el.textContent = oinkWords[Math.floor(Math.random() * oinkWords.length)];
+        } else {
+          el.className = "fx-item";
+          el.textContent = fxGlyphs[Math.floor(Math.random() * fxGlyphs.length)];
+          el.style.fontSize = `${16 + Math.random() * 14}px`;
+        }
+        fxLayer.appendChild(el);
+
+        const angle = -Math.PI + (Math.PI * (i + 0.5)) / count + (Math.random() - 0.5) * 0.4;
+        const dist = (isWord ? 95 : 70) + Math.random() * 90;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist - (isWord ? 28 : 10);
+        const rot = (Math.random() - 0.5) * (isWord ? 24 : 90);
+
+        const anim = el.animate(
+          [
+            { transform: `translate(${ox}px, ${oy}px) translate(-50%, -50%) scale(0.3) rotate(0deg)`, opacity: 0 },
+            { transform: `translate(${ox + dx * 0.65}px, ${oy + dy * 0.75}px) translate(-50%, -50%) scale(1.15) rotate(${rot * 0.6}deg)`, opacity: 1, offset: 0.35 },
+            { transform: `translate(${ox + dx}px, ${oy + dy + 28}px) translate(-50%, -50%) scale(0.85) rotate(${rot}deg)`, opacity: 0 }
+          ],
+          {
+            duration: isWord ? 980 : 680 + Math.random() * 260,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "forwards"
+          }
+        );
+        anim.onfinish = () => el.remove();
+      }
+    }
+
+    function showBubble(text, ms = 1600) {
+      speechBubble.textContent = text;
+      speechBubble.classList.add("visible");
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => {
+        speechBubble.classList.remove("visible");
+      }, ms);
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
+    }
+
+    // ================================================================
+    // MASCOT EYE TRACKING & INTERACTIONS
+    // ================================================================
+    function setPupils(dx, dy) {
+      const clampX = Math.max(-4.2, Math.min(4.2, dx));
+      const clampY = Math.max(-3.6, Math.min(3.8, dy));
+      const tr = `translate(${clampX.toFixed(1)}px, ${clampY.toFixed(1)}px)`;
+      pupilLeft.style.transform = tr;
+      pupilRight.style.transform = tr;
+    }
+
+    document.addEventListener("mousemove", (e) => {
+      if (document.body.classList.contains("has-results")) return;
+      if (document.activeElement === searchInput && searchInput.value.length > 0) return;
+      const rect = piggyBtn.getBoundingClientRect();
+      if (!rect.width) return;
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height * 0.54;
+      setPupils((e.clientX - cx) / 55, (e.clientY - cy) / 55);
+    });
+
+    function lookAtInputCaret() {
+      const ratio = Math.min(searchInput.value.length / 26, 1);
+      setPupils(-3.6 + ratio * 7.2, 3.6);
+    }
+
+    function triggerPigAnim(cls, dur = 580) {
+      piggyBtn.classList.remove("booped", "excited");
+      void piggyBtn.offsetWidth;
+      piggyBtn.classList.add(cls);
+      setTimeout(() => piggyBtn.classList.remove(cls), dur);
+    }
+
+    const boopLines = ["Chrum! 🐽", "Hej! Nie łaskocz!", "Kwiiik!", "Gdzie żołędzie?", "Błotko jest super!", "Szukamy czegoś?"];
+    piggyBtn.addEventListener("click", () => {
+      triggerPigAnim("booped");
+      playPigSound(Math.random() > 0.45 ? "oink" : "squeal");
+      showBubble(boopLines[Math.floor(Math.random() * boopLines.length)]);
+      spawnBurst(piggyBtn, 9, true);
+    });
+
+    // ================================================================
+    // SEARCH RESULTS GENERATOR (RICH POLISH PARODY SITES)
+    // ================================================================
+    function generateResults(query) {
+      const q = query.trim();
+      const qLower = q.toLowerCase();
+      const h = hashWord(qLower);
+
+      return [
+        {
+          id: "wiki",
+          cat: "wiki",
+          catLabel: "Wiki",
+          siteName: "Chrumkopedia",
+          icon: "📚",
+          badgeBg: "#e9f3ff",
+          domain: "chrumkopedia.pl",
+          path: "/wiki/" + encodeURIComponent(qLower.replace(/\s+/g, "_")),
+          title: `${q} – Chrumkopedia, wolna encyklopedia koryta`,
+          snippet: `Kompleksowy artykuł na temat: ${q}. Dowiedz się, jak historia, nauka oraz najbardziej doświadczone świnie z zagrody oceniają to zjawisko w 2026 roku.`,
+          fullText: `Artykuł ekspercki o temacie "${q}". Badania przeprowadzone przez Instytut Świeżego Błota wykazały, że "${q}" ma ogromne znaczenie dla codziennego chrumkania. Pierwsze wzmianki pojawiły się już dawno temu, kiedy pierwsza świnia wyryła ten temat ryjkiem w ziemi. Obecnie każda szanująca się zagroda cytuje te odkrycia przed śniadaniem.`
+        },
+        {
+          id: "forum",
+          cat: "forum",
+          catLabel: "Forum",
+          siteName: "Chlewik24",
+          icon: "💬",
+          badgeBg: "#fff0d6",
+          domain: "forum.chlewik24.pl",
+          path: "/temat/dyskusja-o-" + h,
+          title: `Czy ${q} naprawdę działa? Opinie i gorąca dyskusja`,
+          snippet: `Użytkownicy pytają: sprawdziłem ${q} wczoraj rano i jestem w szoku! Zobacz 48 odpowiedzi z forum oraz poradnik krok po kroku.`,
+          fullText: `Wątek na forum Chlewik24. Użytkownik Knur_99 pisze: "Słuchajcie, testowałem ${q} i powiem szczerze, że lepsze to niż świeże ziemniaki z parnika! Polecam każdemu prosiakowi." Inni użytkownicy potwierdzają, wrzucają memy z błotem i jednogłośnie dają 10/10 chrumków.`
+        },
+        {
+          id: "news",
+          cat: "news",
+          catLabel: "Newsy",
+          siteName: "Ryjek News",
+          icon: "📢",
+          badgeBg: "#ffe4ec",
+          domain: "wiadomosci.ryjek.pl",
+          path: "/pilne/" + h,
+          title: `PILNE: Nowe odkrycie w sprawie "${q}" zaskoczyło wszystkich`,
+          snippet: `Najświeższe informacje z kraju i z zagrody. Eksperci potwierdzają, że ${q} bije rekordy popularności w wyszukiwarce MożeChrumknę.`,
+          fullText: `Redakcja Ryjek.pl podaje najnowsze wieści: temat "${q}" stał się numerem jeden w całym powiecie. Reporterzy zapytali przechodniów przy korycie o zdanie, a odpowiedź była jednogłośna: chrum, kwik, absolutna rewelacja!`
+        },
+        {
+          id: "video",
+          cat: "video",
+          catLabel: "Wideo",
+          siteName: "KorytoTube",
+          icon: "🎬",
+          badgeBg: "#ffe6d9",
+          domain: "korytotube.pl",
+          path: "/watch?v=" + h.toString(16),
+          title: `[WIDEO] ${q} w 5 minut – najlepszy poradnik 2026`,
+          snippet: `124 tys. wyświetleń • Obejrzyj nagranie, w którym krok po kroku pokazujemy wszystko o ${q}. Bez zbędnego kwiczenia, same konkrety.`,
+          duration: `${3 + (h % 8)}:${String(10 + (h % 49)).padStart(2, "0")}`,
+          fullText: `Transkrypcja filmu z KorytoTube: "Cześć chrumkacze! W dzisiejszym odcinku bierzemy na warsztat ${q}. Pokażę wam trzy sekrety ryjka, których nie zdradzi wam żadna kaczka. Zostawcie łapkę w górę i kliknijcie dzwoneczek przy korycie!"`
+        },
+        {
+          id: "shop",
+          cat: "shop",
+          catLabel: "Sklep",
+          siteName: "Bazar Prosiaka",
+          icon: "🌰",
+          badgeBg: "#e9f9e3",
+          domain: "sklep.bazarprosiaka.pl",
+          path: "/oferta/super-" + h,
+          title: `${q} – promocja tygodnia, darmowa dostawa do zagrody`,
+          snippet: `Najlepsze oferty związane z hasłem ${q}. Sprawdź opinie kupujących, porównaj ceny w żołędziach i zamów już dziś!`,
+          rating: `4.${6 + (h % 4)}/5 (${18 + (h % 80)} żołędzi)`,
+          fullText: `Karta produktu w sklepie Bazar Prosiaka. Oferta specjalna na "${q}". Produkt posiada prestiżowy certyfikat jakości "Złoty Ryjek 2026". Wysyłka kurierem na rowerze z koszykiem jeszcze tego samego dnia, gratis próbka pachnącego błotka!`
+        },
+        {
+          id: "weather",
+          cat: "weather",
+          catLabel: "Pogoda",
+          siteName: "Błotko Pogoda",
+          icon: "🌦️",
+          badgeBg: "#e1f6ff",
+          domain: "pogoda.blotko.pl",
+          path: "/prognoza/" + h,
+          title: `Prognoza błotna dla: "${q}" – idealne warunki do tarzanka?`,
+          snippet: `Wilgotność kałuży: ${72 + (h % 25)}% • Temperatura błota: 19°C. Sprawdź, czy jutro zapowiada się dzień chrumkania w słońcu czy pod parasolem.`,
+          fullText: `Centrum Meteorologii Chlewnej melduje: w związku z zapytaniem "${q}" zalecamy umiarkowane tarzanie się do południa oraz intensywną drzemkę w sianie po obiedzie. Wiatr południowy przyniesie świeży zapach ziemniaków.`
+        }
+      ];
+    }
+
+    // ================================================================
+    // RENDER RESULTS WITH STAGGER ANIMATION & DIALECT FLIP
+    // ================================================================
+    function renderResults(query, { isDialectFlip = false } = {}) {
+      if (!query.trim()) return;
+      lastQuery = query.trim();
+
+      const allItems = generateResults(lastQuery);
+      const filtered = currentCategory === "all"
+        ? allItems
+        : allItems.filter((item) => item.cat === currentCategory);
+
+      const fakeTime = (0.12 + (hashWord(lastQuery) % 35) / 100).toFixed(2);
+      const fakeCount = (12000 + (hashWord(lastQuery) % 850000)).toLocaleString("pl-PL");
+      const statsHuman = `Około ${fakeCount} wyników (${fakeTime} s) dla zapytania: "${lastQuery}"`;
+
+      statsText.innerHTML = `<span>🐽 ${escapeHtml(translatePig(statsHuman))}</span>`;
+      if (showHumanCheckbox.checked) {
+        statsText.innerHTML += `<span class="human-stats">(${escapeHtml(statsHuman)})</span>`;
+      }
+
+      resultsList.innerHTML = "";
+
+      filtered.forEach((item, idx) => {
+        const card = document.createElement("article");
+        card.className = "result-card" + (isDialectFlip ? " dialect-flip" : "");
+        card.style.setProperty("--idx", idx);
+        card.style.setProperty("--badge-bg", item.badgeBg);
+
+        const pigUrl = `https://${translatePig(item.domain)}${translatePig(item.path).replace(/\s+/g, "-")}`;
+        const pigTitle = translatePig(item.title);
+        const pigSnippet = translatePig(item.snippet);
+
+        const thumbHtml = item.cat === "video"
+          ? `<div class="video-thumb" data-open="1" title="Otwórz wideo">
+               <div class="play-circle">▶</div>
+               <span class="thumb-dur">${escapeHtml(item.duration)}</span>
+             </div>`
+          : "";
+
+        const ratingHtml = item.rating
+          ? `<span class="acorn-rating">🌰 ${escapeHtml(item.rating)}</span>`
+          : "";
+
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="site-icon" aria-hidden="true">${item.icon}</span>
+            <div class="site-meta">
+              <div class="site-name">${escapeHtml(item.siteName)}</div>
+              <div class="result-url">${escapeHtml(pigUrl)}</div>
+            </div>
+            <span class="cat-badge">${escapeHtml(item.catLabel)}</span>
+          </div>
+          <div class="card-main">
+            <div class="card-copy">
+              <a class="result-title" href="#" data-open="1">${escapeHtml(pigTitle)}</a>
+              <p class="result-snippet">${escapeHtml(pigSnippet)}</p>
+            </div>
+            ${thumbHtml}
+          </div>
+          <div class="card-actions">
+            <button type="button" class="mini-btn" data-open="1">📖 Czytaj po świńsku</button>
+            <button type="button" class="mini-btn" data-peek="1">🗣️ Podejrzyj po ludzku</button>
+            ${ratingHtml}
+          </div>
+          <div class="human-collapse">
+            <div class="human-collapse-inner">
+              <div class="human-preview">
+                <strong>Po ludzku:</strong> ${escapeHtml(item.title)} — ${escapeHtml(item.snippet)}
+              </div>
+            </div>
+          </div>
+        `;
+
+        card.querySelectorAll("[data-open]").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            openModal(item, pigUrl, pigTitle, translatePig(item.fullText));
+          });
+        });
+
+        const peekBtn = card.querySelector("[data-peek]");
+        peekBtn.addEventListener("click", () => {
+          playPigSound("pop");
+          card.classList.toggle("show-local-human");
+          const open = card.classList.contains("show-local-human") || showHumanCheckbox.checked;
+          peekBtn.textContent = open ? "🙈 Schowaj tłumaczenie" : "🗣️ Podejrzyj po ludzku";
+        });
+
+        resultsList.appendChild(card);
+      });
+    }
+
+    // ================================================================
+    // MODAL + ANIMATED KARAOKE PIGGY READER
+    // ================================================================
+    function stopKaraoke() {
+      karaokeActive = false;
+      clearTimeout(karaokeTimer);
+      readAloudBtn.innerHTML = '<span aria-hidden="true">🔊</span> Chrumkaj na głos';
+      modalContent.querySelectorAll(".karaoke-word.speaking").forEach((w) => w.classList.remove("speaking"));
+    }
+
+    function openModal(item, pigUrl, pigTitle, pigBody) {
+      stopKaraoke();
+      currentModalPigText = pigBody;
+
+      modalUrl.textContent = pigUrl;
+      modalBadgeRow.innerHTML = `
+        <span class="site-icon" style="--badge-bg:${item.badgeBg}; width:28px; height:28px; font-size:15px;">${item.icon}</span>
+        <span class="cat-badge" style="--badge-bg:${item.badgeBg};">${escapeHtml(item.siteName)} • ${escapeHtml(item.catLabel)}</span>
+      `;
+      modalTitle.textContent = pigTitle;
+
+      // Wrap each word for animated karaoke reading
+      const tokens = pigBody.split(/(\s+)/);
+      modalContent.innerHTML = tokens
+        .map((tok, i) => {
+          if (/^\s+$/.test(tok)) return tok;
+          return `<span class="karaoke-word" data-wi="${i}">${escapeHtml(tok)}</span>`;
+        })
+        .join("");
+
+      modalHumanBox.innerHTML = `
+        <strong>🗣️ Tłumaczenie na ludzki:</strong><br /><br />
+        <strong>${escapeHtml(item.title)}</strong><br />
+        ${escapeHtml(item.fullText)}
+      `;
+      modalHumanBox.classList.toggle("visible", showHumanCheckbox.checked);
+      modalOverlay.classList.add("open");
+      playPigSound("oink", hashWord(item.id));
+    }
+
+    function closeModal() {
+      stopKaraoke();
+      modalOverlay.classList.remove("open");
+    }
+
+    function startKaraoke() {
+      if (karaokeActive) {
+        stopKaraoke();
+        return;
+      }
+      const words = Array.from(modalContent.querySelectorAll(".karaoke-word"));
+      if (!words.length) return;
+
+      karaokeActive = true;
+      readAloudBtn.innerHTML = '<span aria-hidden="true">⏹</span> Zatrzymaj chrumkanie';
+      let i = 0;
+
+      function step() {
+        if (!karaokeActive) return;
+        words.forEach((w) => w.classList.remove("speaking"));
+        if (i >= words.length) {
+          stopKaraoke();
+          return;
+        }
+        const el = words[i];
+        el.classList.add("speaking");
+        const clean = el.textContent.toLowerCase();
+        const h = hashWord(clean);
+        playPigSound(clean.includes("kwi") || clean.includes("oik") ? "squeal" : "grunt", h);
+        i++;
+        karaokeTimer = setTimeout(step, 260 + (h % 90));
+      }
+      step();
+    }
+
+    // ================================================================
+    // SEARCH EXECUTION WITH BRIEF ANIMATED DIGGING LOADER
+    // ================================================================
+    const digMessages = [
+      "Ryję w internecie...",
+      "Węszę najlepsze błotko...",
+      "Chrumkam po serwerach...",
+      "Otrzepuję ryjek z ziemi..."
+    ];
+
+    function performSearch(originEl = submitSearchBtn, { isLucky = false } = {}) {
+      const q = searchInput.value.trim();
+      if (!q) {
+        searchInput.focus();
+        showBubble("Najpierw coś wpisz! 🐽");
+        playPigSound("pop");
+        return;
+      }
+
+      clearTimeout(searchTimer);
+      playPigSound(isLucky ? "squeal" : "oink");
+      spawnBurst(originEl, isLucky ? 14 : 10, true);
+      triggerPigAnim("excited", 700);
+      showBubble(isLucky ? "Lecimy do koryta!" : "Już ryję!");
+
+      const delay = prefersReducedMotion ? 0 : 480;
+      const enterResults = () => {
+        document.body.classList.add("has-results");
+        if (delay > 0) {
+          resultsContent.style.display = "none";
+          digStatus.textContent = digMessages[Math.floor(Math.random() * digMessages.length)];
+          digLoader.classList.add("active");
+          searchTimer = setTimeout(() => {
+            digLoader.classList.remove("active");
+            resultsContent.style.display = "block";
+            renderResults(q);
+          }, delay);
+        } else {
+          renderResults(q);
+        }
+      };
+
+      if (!document.body.classList.contains("has-results")) {
+        setTimeout(enterResults, prefersReducedMotion ? 0 : 120);
+      } else {
+        enterResults();
+      }
+    }
+
+    function setDialect(dialect) {
+      if (currentDialect === dialect) return;
+      currentDialect = dialect;
+      dialPureBtn.classList.toggle("active", dialect === "pure");
+      dialLatinBtn.classList.toggle("active", dialect === "latin");
+      playPigSound("pop");
+      if (lastQuery) {
+        renderResults(lastQuery, { isDialectFlip: true });
+      }
+    }
+
+    function goHome() {
+      clearTimeout(searchTimer);
+      digLoader.classList.remove("active");
+      resultsContent.style.display = "block";
+      document.body.classList.remove("has-results");
+      searchInput.value = "";
+      clearBtn.classList.remove("visible");
+      lastQuery = "";
+      currentCategory = "all";
+      updateCategoryTabUI();
+      playPigSound("pop");
+      setTimeout(() => {
+        triggerPigAnim("booped");
+        showBubble("Wróciłeś do błotka!");
+      }, 260);
+    }
+
+    function updateCategoryTabUI() {
+      catTabs.querySelectorAll(".cat-tab").forEach((btn) => {
+        const active = btn.dataset.cat === currentCategory;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
+
+    // ================================================================
+    // EVENT LISTENERS
+    // ================================================================
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      performSearch(submitSearchBtn);
+    });
+
+    mainSearchBtn.addEventListener("click", () => performSearch(mainSearchBtn));
+
+    luckyBtn.addEventListener("click", () => {
+      const luckyQueries = [
+        "jak nauczyć świnię programować",
+        "prognoza pogody na jutro",
+        "przepis na idealne placki ziemniaczane",
+        "czy sztuczna inteligencja lubi błoto",
+        "najlepsze memy ze świnkami",
+        "recenzja luksusowego błotnego SPA"
+      ];
+      const randomQ = luckyQueries[Math.floor(Math.random() * luckyQueries.length)];
+      searchInput.value = randomQ;
+      clearBtn.classList.add("visible");
+      performSearch(luckyBtn, { isLucky: true });
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        searchInput.value = chip.dataset.q;
+        clearBtn.classList.add("visible");
+        performSearch(chip);
+      });
+    });
+
+    searchInput.addEventListener("input", () => {
+      clearBtn.classList.toggle("visible", searchInput.value.length > 0);
+      if (!document.body.classList.contains("has-results")) {
+        piggyBtn.classList.add("typing");
+        lookAtInputCaret();
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => piggyBtn.classList.remove("typing"), 520);
+      }
+    });
+
+    searchInput.addEventListener("focus", () => {
+      if (!document.body.classList.contains("has-results")) {
+        lookAtInputCaret();
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      clearBtn.classList.remove("visible");
+      searchInput.focus();
+      playPigSound("pop");
+    });
+
+    logoBtn.addEventListener("click", goHome);
+    logoBtn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        goHome();
+      }
+    });
+
+    dialPureBtn.addEventListener("click", () => setDialect("pure"));
+    dialLatinBtn.addEventListener("click", () => setDialect("latin"));
+
+    showHumanCheckbox.addEventListener("change", () => {
+      document.body.classList.toggle("show-human", showHumanCheckbox.checked);
+      playPigSound("pop");
+      if (lastQuery) renderResults(lastQuery);
+    });
+
+    soundCheckbox.addEventListener("change", () => {
+      if (soundCheckbox.checked) playPigSound("oink");
+    });
+
+    catTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".cat-tab");
+      if (!btn) return;
+      currentCategory = btn.dataset.cat;
+      updateCategoryTabUI();
+      playPigSound("pop");
+      if (lastQuery) renderResults(lastQuery);
+    });
+
+    modalCloseBtn.addEventListener("click", closeModal);
+    modalOverlay.addEventListener("click", (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+
+    toggleModalHumanBtn.addEventListener("click", () => {
+      modalHumanBox.classList.toggle("visible");
+      playPigSound("pop");
+    });
+
+    readAloudBtn.addEventListener("click", startKaraoke);
+
+    copyPigBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(currentModalPigText);
+        showToast("Skopiowano po świńsku! 🐽");
+      } catch (e) {
+        showToast("Nie udało się skopiować — zaznacz tekst ręcznie");
+      }
+      playPigSound("pop");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalOverlay.classList.contains("open")) {
+        closeModal();
+      } else if (e.key === "/" && document.activeElement !== searchInput && !modalOverlay.classList.contains("open")) {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>
